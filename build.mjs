@@ -36,7 +36,11 @@ const formOf = (s) => FORM_WORDS.find(([, re]) => re.test(s))?.[0];
 
 const STRENGTH = /(\d+(?:[.,]\d+)?(?:\s?\/\s?\d+(?:[.,]\d+)?)*\s?(?:MG|MCG|µG|G|ML|IU|İU|Ü|ÜNİTE|%)(?:\s?\/\s?\d*(?:[.,]\d+)?\s?(?:ML|MG|G|DOZ|DOSE))?)/i;
 
+// Güvenlik: kaynak biçimi değişip liste bozuk çıkarsa yayınlama (iş başarısız olur, e-posta gelir; eski liste yayında kalır)
+const MIN = { tr: 15000, us: 100000 };
 function writeOut(rows, source, date) {
+  const n = Object.keys(rows).length;
+  if (n < (MIN[country] ?? 1)) { console.error(`HATA: ${country} listesi şüpheli derecede küçük (${n}). Yayınlanmadı.`); process.exit(1); }
   const idxFile = path.join('dist', 'index.json');
   const idx = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')) : {};
   const out = { v: 1, country, source, date, count: Object.keys(rows).length, rows };
