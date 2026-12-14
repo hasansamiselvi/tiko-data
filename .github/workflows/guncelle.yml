@@ -11,12 +11,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci
       - run: node fetch.mjs
       - run: node build.mjs tr kaynak/titck.xlsx && node build.mjs us kaynak/ndc
+      - name: Tazelik denetimi (TİTCK listesi 30 günden eskiyse iş kırmızı olur, e-posta gelir)
+        run: |
+          node -e "const d=require('fs').readFileSync('kaynak/titck.date','utf8').trim();const g=(Date.now()-new Date(d))/864e5;console.log('TİTCK liste tarihi',d,Math.round(g),'gün');if(g>30){console.error('TİTCK listesi eski: kaynak sayfa değişmiş olabilir');process.exit(1)}"
       - run: cp README.md dist/ 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
